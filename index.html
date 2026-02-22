@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>دور الحلاق</title>
+<style>
+body{font-family:Arial;background:#f2f2f2;text-align:center;padding:20px}
+.card{background:#fff;padding:20px;border-radius:12px;max-width:420px;margin:auto;box-shadow:0 0 10px #ccc}
+input,button{width:100%;padding:10px;margin-top:10px}
+li{list-style:none;background:#eee;margin:5px;padding:8px;border-radius:6px}
+.alert{color:red;font-weight:bold}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>✂️ احجز دورك</h2>
+  <input id="name" placeholder="اكتب اسمك">
+  <button onclick="add()">احجز</button>
+
+  <p id="status"></p>
+  <p id="alert" class="alert"></p>
+
+  <h3>🧑‍✂️ شغال في:</h3>
+  <p id="currentName">—</p>
+
+  <h3>📋 الطابور</h3>
+  <ul id="queue"></ul>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyBh8Xiaa9Pm00YDDqaIr2CX",
+  databaseURL: "https://barber-c18a9-default-rtdb.firebaseio.com",
+  projectId: "barber-c18a9"
+});
+
+const db = firebase.database();
+let myName = "";
+
+function add(){
+  const name = document.getElementById("name").value.trim();
+  if(!name) return alert("اكتب اسمك");
+  myName = name;
+  db.ref("queue").push(name);
+  document.getElementById("name").value = "";
+}
+
+db.ref("queue").on("value", snap=>{
+  const data = snap.val() || {};
+  const arr = Object.values(data);
+
+  const ul = document.getElementById("queue");
+  ul.innerHTML = "";
+  arr.forEach((n,i)=>{
+    const li = document.createElement("li");
+    li.innerText = (i===0 ? "✂️ " : "") + n;
+    ul.appendChild(li);
+  });
+
+  document.getElementById("currentName").innerText =
+    arr[0] || "مفيش حد";
+
+  if(myName){
+    const idx = arr.indexOf(myName);
+    if(idx === -1){
+      document.getElementById("status").innerText = "";
+      document.getElementById("alert").innerText = "";
+    }else{
+      document.getElementById("status").innerText =
+        "فاض قبلك: " + idx;
+      if(idx === 0)
+        document.getElementById("alert").innerText = "✂️ دورك دلوقتي";
+      else if(idx <= 2)
+        document.getElementById("alert").innerText = "🔔 دورك قرب";
+      else
+        document.getElementById("alert").innerText = "";
+    }
+  }
+});
+</script>
+
+</body>
+</html>

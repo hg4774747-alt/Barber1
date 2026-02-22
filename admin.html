@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لوحة الحلاق</title>
+<style>
+body{font-family:Arial;background:#f2f2f2;text-align:center;padding:20px}
+.card{background:#fff;padding:20px;border-radius:12px;max-width:420px;margin:auto;box-shadow:0 0 10px #ccc}
+button{width:100%;padding:15px;font-size:18px}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>🧑‍✂️ لوحة الحلاق</h2>
+  <p id="current">—</p>
+  <button onclick="next()">التالي ▶️</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyBh8Xiaa9Pm00YDDqaIr2CX",
+  databaseURL: "https://barber-c18a9-default-rtdb.firebaseio.com",
+  projectId: "barber-c18a9"
+});
+
+const db = firebase.database();
+
+db.ref("queue").on("value", snap=>{
+  const arr = Object.values(snap.val() || {});
+  document.getElementById("current").innerText =
+    arr[0] ? "شغال في: " + arr[0] : "مفيش حد";
+});
+
+function next(){
+  db.ref("queue").once("value", snap=>{
+    const data = snap.val();
+    if(!data) return;
+    const firstKey = Object.keys(data)[0];
+    db.ref("queue/" + firstKey).remove();
+  });
+}
+</script>
+
+</body>
+</html>
